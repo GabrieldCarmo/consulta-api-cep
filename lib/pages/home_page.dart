@@ -17,6 +17,10 @@ class _HomePageState extends State<HomePage> {
   bool carregando = false;
 
   Future<void> pesquisar() async {
+    setState(() {
+      cep = null;
+    });
+
     if (controller.text.isEmpty) {
       return;
     }
