@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+
 import '../models/cep.dart';
 import '../services/cep_service.dart';
 
@@ -17,13 +17,22 @@ class _HomePageState extends State<HomePage> {
   bool carregando = false;
 
   Future<void> pesquisar() async {
+    if (controller.text.isEmpty) {
+      return;
+    }
+
+    if (controller.text.length != 8) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('CEP inválido! Digite 8 números.')),
+      );
+      return;
+    }
+
     setState(() {
       carregando = true;
     });
 
-    cep = await service.buscarCep(
-      controller.text,
-    );
+    cep = await service.buscarCep(controller.text);
 
     setState(() {
       carregando = false;
@@ -33,9 +42,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Consultar CEP'),
-      ),
+      appBar: AppBar(title: const Text('Consultar CEP')),
       body: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -55,17 +62,14 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
             const SizedBox(height: 15),
-            if (carregando)
-              const CircularProgressIndicator(),
+            if (carregando) const CircularProgressIndicator(),
             Expanded(
               child: ListView(
                 children: [
                   if (cep != null)
                     Card(
                       elevation: 4,
-                      margin: const EdgeInsets.only(
-                        bottom: 12,
-                      ),
+                      margin: const EdgeInsets.only(bottom: 12),
                       child: Padding(
                         padding: const EdgeInsets.all(10),
                         child: Column(
